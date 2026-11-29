@@ -1,0 +1,65 @@
+name: Foundation CI
+
+on:
+  pull_request:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: foundation-ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .node-version
+      - name: Install pinned pnpm
+        run: |
+          version=$(node -p 'require("./package.json").packageManager')
+          npm install --global "$version"
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm build
+      - run: pnpm test
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:e2e
+
+  supabase-local:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .node-version
+      - name: Install pinned pnpm
+        run: |
+          version=$(node -p 'require("./package.json").packageManager')
+          npm install --global "$version"
+      - run: pnpm install --frozen-lockfile
+      - name: Start local stack and verify migration
+        run: |
+          docker info --format '{{.OSType}}' | grep -Fx linux
+          pnpm exec supabase start > /dev/null
+          pnpm exec supabase db reset --local
+          pnpm exec supabase migration list --local | jq -e '
+            .target.kind == "local"
+            and any(.migrations[]; .local == "20261128000000"
+              and .remote == .local)
+          '
+      - name: Stop local stack
+        if: always()
+        run: pnpm exec supabase stop --no-backup

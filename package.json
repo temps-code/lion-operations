@@ -8,7 +8,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "lint": "eslint src tests vite.config.ts playwright.config.ts",
-    "format:check": "prettier --check src tests vite.config.ts playwright.config.ts eslint.config.js package.json tsconfig.json index.html",
+    "format:check": "prettier --check src tests vite.config.ts playwright.config.ts eslint.config.js package.json tsconfig.json index.html .github/workflows/ci.yml",
     "typecheck": "tsc --noEmit",
     "test": "vitest run src",
     "test:e2e": "playwright test"
