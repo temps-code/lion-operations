@@ -55,7 +55,7 @@ jobs:
           docker info --format '{{.OSType}}' | grep -Fx linux
           pnpm exec supabase start > /dev/null
           pnpm exec supabase db reset --local
-          pnpm exec supabase migration list --local | jq -e '
+          pnpm exec supabase migration list --output-format json | jq -e '
             .target.kind == "local"
             and any(.migrations[]; .local == "20261128000000"
               and .remote == .local)
