@@ -1,0 +1,21 @@
+# Dependencies and build output
+/node_modules/
+/dist/
+/coverage/
+/*.tsbuildinfo
+
+# Browser tests
+/playwright-report/
+/test-results/
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+
+# Local Supabase state
+/supabase/.branches/
+/supabase/.temp/
+
+# Internal planning (kept locally)
+/docs/planning/
