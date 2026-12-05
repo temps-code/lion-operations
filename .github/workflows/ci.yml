@@ -3,13 +3,22 @@ name: Foundation CI
 on:
   pull_request:
     branches: [develop, main]
+  push:
+    branches: [main]
 
 permissions:
   contents: read
 
+defaults:
+  run:
+    shell: bash
+
 concurrency:
-  group: foundation-ci-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
+  group: foundation-ci-${{ github.event.pull_request.number || 'main' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  WRANGLER_VERSION: "4.169.1"
 
 jobs:
   frontend:
@@ -34,6 +43,15 @@ jobs:
       - run: pnpm test
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:e2e
+      - name: Record tested revision
+        run: printf '%s\n' "$GITHUB_SHA" > dist/build-sha.txt
+      # upload-artifact v6
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: verified-frontend
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
 
   supabase-local:
     runs-on: ubuntu-latest
@@ -63,3 +81,154 @@ jobs:
       - name: Stop local stack
         if: always()
         run: pnpm exec supabase stop --no-backup
+
+  preview:
+    if: >-
+      vars.PAGES_PREVIEWS_ENABLED == 'true' &&
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]'
+    needs: [frontend, supabase-local]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      url: ${{ steps.deploy.outputs.url }}
+    steps:
+      # download-artifact v7
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: verified-frontend
+          path: dist
+      - run: npm install --global "wrangler@$WRANGLER_VERSION"
+      - name: Deploy and verify preview
+        id: deploy
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PAGES_TOKEN }}
+          PAGES_PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          : "${CLOUDFLARE_ACCOUNT_ID:?}" "${CLOUDFLARE_API_TOKEN:?}"
+          : "${PAGES_PROJECT:?}"
+          alias="pr-$PR_NUMBER"
+          wrangler pages deploy dist --project-name "$PAGES_PROJECT" \
+            --branch "$alias" --commit-hash "$PR_HEAD"
+          url="https://$alias.$PAGES_PROJECT.pages.dev"
+          for attempt in {1..12}; do
+            if revision=$(curl -fsS --max-time 15 \
+              "$url/build-sha.txt?sha=$GITHUB_SHA") &&
+              [[ "$revision" == "$GITHUB_SHA" ]]; then
+              echo "url=$url" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo 'Preview did not serve the verified revision.' >&2
+          exit 1
+
+  report-preview:
+    if: >-
+      !cancelled() && vars.PAGES_PREVIEWS_ENABLED == 'true' &&
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]'
+    needs: [preview]
+    permissions:
+      pull-requests: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Update the preview comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PREVIEW_URL: ${{ needs.preview.outputs.url }}
+        run: |
+          endpoint="repos/$GITHUB_REPOSITORY"
+          current=$(gh api "$endpoint/pulls/$PR_NUMBER" --jq .head.sha)
+          [[ "$current" == "$PR_HEAD" ]] || exit 0
+          comments="$endpoint/issues/$PR_NUMBER/comments"
+          marker='<!-- lion-pages-preview -->'
+          id=$(gh api --paginate "$comments" --jq '
+            .[] | select(.user.login == "github-actions[bot]")
+            | select(.body | startswith("<!-- lion-pages-preview -->")) | .id
+          ' | sed -n '1p')
+          if [[ -n "$PREVIEW_URL" ]]; then
+            message="Preview: $PREVIEW_URL"
+            message+=$'\n\n'"PR head: $PR_HEAD (tested merge: $GITHUB_SHA)."
+          else
+            message="No verified preview for PR head $PR_HEAD."
+            message+=$'\n\n''Any earlier preview may be stale.'
+          fi
+          body="$marker"$'\n'"$message"
+          if [[ -n "$id" ]]; then
+            gh api --method PATCH "$endpoint/issues/comments/$id" \
+              -f body="$body" > /dev/null
+          else
+            gh api --method POST "$comments" -f body="$body" > /dev/null
+          fi
+
+  migrate-demo:
+    if: >-
+      vars.MAIN_DEPLOY_ENABLED == 'true' &&
+      github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [frontend, supabase-local]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .node-version
+      - name: Install pinned tooling
+        run: |
+          version=$(node -p 'require("./package.json").packageManager')
+          npm install --global "$version"
+          pnpm install --frozen-lockfile
+      - name: Apply migrations to the hosted demo database
+        env:
+          SUPABASE_DEMO_DB_URL: ${{ secrets.SUPABASE_DEMO_DB_URL }}
+        run: |
+          : "${SUPABASE_DEMO_DB_URL:?}"
+          pnpm exec supabase db push --remote="$SUPABASE_DEMO_DB_URL" \
+            --skip-vault --yes
+
+  deploy-main:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [migrate-demo]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # download-artifact v7
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: verified-frontend
+          path: dist
+      - run: npm install --global "wrangler@$WRANGLER_VERSION"
+      - name: Deploy and verify the production revision
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PAGES_TOKEN }}
+          PAGES_PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT }}
+        run: |
+          : "${CLOUDFLARE_ACCOUNT_ID:?}" "${CLOUDFLARE_API_TOKEN:?}"
+          : "${PAGES_PROJECT:?}"
+          wrangler pages deploy dist --project-name "$PAGES_PROJECT" \
+            --branch main --commit-hash "$GITHUB_SHA"
+          url="https://$PAGES_PROJECT.pages.dev"
+          for attempt in {1..12}; do
+            if revision=$(curl -fsS --max-time 15 \
+              "$url/build-sha.txt?sha=$GITHUB_SHA") &&
+              [[ "$revision" == "$GITHUB_SHA" ]] &&
+              curl -fsS --max-time 15 "$url/" > /dev/null; then
+              echo "Verified $url at $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo 'Production did not serve the verified revision.' >&2
+          exit 1
