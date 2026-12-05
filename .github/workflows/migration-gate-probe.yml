@@ -1,0 +1,16 @@
+name: Migration gate probe
+on:
+  pull_request:
+    branches: [develop]
+permissions: {}
+jobs:
+  migrate-demo:
+    if: github.head_ref == 'test/main-deployment-gate'
+    runs-on: ubuntu-latest
+    steps:
+      - run: exit 1
+  deploy-main:
+    needs: [migrate-demo]
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Unexpected publication stage"; exit 1
