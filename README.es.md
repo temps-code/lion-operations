@@ -15,7 +15,7 @@
 
 [English](README.md) · **Español**
 
-[Flujo](#flujo-de-negocio) · [Estado del proyecto](#estado-del-proyecto) · [Inicio rápido](#inicio-rápido) · [Documentación](#documentación)
+[Sitio publicado](https://lion-operations.pages.dev/) · [Flujo](#flujo-de-negocio) · [Estado del proyecto](#estado-del-proyecto) · [Inicio rápido](#inicio-rápido) · [Documentación](#documentación)
 
 </div>
 
@@ -29,11 +29,11 @@ El alcance previsto abarca clientes, servicios, cotizaciones, trabajos y pagos. 
 
 ## Estado del proyecto
 
-| Estado                           | Qué significa                                                                                                                             |
-| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| Verificado en local              | Base del frontend con navegación y temas, Supabase local con una migración técnica y pruebas automatizadas. No incluye tablas de negocio. |
-| Pendiente de verificar en GitHub | El workflow de CI está configurado, pero todavía no se ha comprobado en un PR real.                                                       |
-| Previsto                         | Flujo de cotización a trabajo, autenticación, demo interactiva, previews de PR y primer despliegue técnico.                               |
+| Estado                             | Qué significa                                                                                                                                                  |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Verificado en local                | Base del frontend con navegación y temas, Supabase local con una migración técnica y pruebas automatizadas. No incluye tablas de negocio.                      |
+| Fundación técnica F0               | Se han ejercitado CI, previews y el primer despliegue técnico; el [sitio publicado](https://lion-operations.pages.dev/) muestra la base de navegación y temas. |
+| Funcionalidad de negocio pendiente | El flujo de cotización a trabajo, la autenticación y la demo interactiva aún no están implementados.                                                           |
 
 ## Tecnologías
 
@@ -54,5 +54,6 @@ Abre la URL local que muestra Vite.
 
 ## Documentación
 
-- [Entorno de desarrollo local](docs/development/local-setup.md) — requisitos, comprobaciones, pruebas y Supabase local (en inglés).
-- [Guía de contribución](CONTRIBUTING.md) — ramas, commits, PRs y seguimiento del trabajo (en inglés).
+- [Entorno de desarrollo local](docs/development/local-setup.es.md) — requisitos, comprobaciones, pruebas y Supabase local.
+- [Guía de entrega](docs/development/delivery.es.md) — evidencias, controles y recuperación del despliegue.
+- [Guía de contribución](CONTRIBUTING.es.md) — ramas, commits, PRs y seguimiento del trabajo.

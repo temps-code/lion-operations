@@ -15,7 +15,7 @@
 
 **English** · [Español](README.es.md)
 
-[Workflow](#business-workflow) · [Project status](#project-status) · [Quick start](#quick-start) · [Documentation](#documentation)
+[Live site](https://lion-operations.pages.dev/) · [Workflow](#business-workflow) · [Project status](#project-status) · [Quick start](#quick-start) · [Documentation](#documentation)
 
 </div>
 
@@ -29,11 +29,11 @@ The planned scope covers customers, services, quotes, jobs, and payments. Commer
 
 ## Project status
 
-| Status                        | What it means                                                                                                                               |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| Verified locally              | Frontend shell with navigation and themes, local Supabase with a technical migration, and automated tests. No business tables are included. |
-| Ready for GitHub verification | The PR workflow is configured but has not been verified on a real GitHub pull request.                                                      |
-| Planned                       | Quote-to-job workflow, authentication, interactive demo, PR previews, and the first technical deployment.                                   |
+| Status                         | What it means                                                                                                                                               |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Verified locally               | Frontend shell with navigation and themes, local Supabase with a technical migration, and automated tests. No business tables are included.                 |
+| F0 technical foundation        | CI, previews and the first technical deployment have been exercised; the [live site](https://lion-operations.pages.dev/) is the navigation and theme shell. |
+| Pending business functionality | Quote-to-job workflow, authentication and the interactive demo are not implemented.                                                                         |
 
 ## Stack
 
@@ -55,4 +55,5 @@ Open the local URL printed by Vite.
 ## Documentation
 
 - [Local development setup](docs/development/local-setup.md) — prerequisites, frontend checks, tests, and local Supabase.
+- [Delivery runbook](docs/development/delivery.md) — deployment evidence, controls and recovery.
 - [Contributing](CONTRIBUTING.md) — branches, commits, pull requests, and project tracking.

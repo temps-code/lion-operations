@@ -1,5 +1,7 @@
 # Contributing to LION Operations
 
+**English** · [Español](CONTRIBUTING.es.md)
+
 Use English for branch names, commit messages, PR titles and descriptions, issues, and labels. Project documentation may include a secondary Spanish version.
 
 ## Branches and pull requests
@@ -19,6 +21,6 @@ Use English for branch names, commit messages, PR titles and descriptions, issue
 
 ## Verification
 
-Follow the [local development guide](docs/development/local-setup.md) for frontend checks, browser tests, and Supabase migration verification. Record what passed or was not run in the PR.
+Follow the [local development guide](docs/development/local-setup.md) for frontend checks, browser tests, and Supabase migration verification. Record what passed or was not run in the PR. For publication controls and recovery, see the [delivery runbook](docs/development/delivery.md).
 
 Keep credentials, real customer data, generated build output, and internal planning out of Git.
