@@ -1,12 +1,14 @@
 # Local development setup
 
+**English** · [Español](local-setup.es.md)
+
 ## Prerequisites
 
 - Node.js: use the version in [`.node-version`](../../.node-version).
 - pnpm: use the `packageManager` version in [`package.json`](../../package.json).
 - Docker with a running Linux container engine: required **only** for local Supabase. On Windows, Docker Desktop with the WSL 2 backend is the verified setup.
 
-Run all commands from the repository root.
+Run all commands from the repository root. For hosted delivery and recovery, see the [delivery runbook](delivery.md); local database resets do not affect the hosted database.
 
 ## Run the frontend
 

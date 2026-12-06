@@ -1,6 +1,8 @@
 # Foundation delivery
 
-The workflow in [Foundation CI](../../.github/workflows/ci.yml) verifies pull requests and pushes to `main`. Remote publication is disabled until the corresponding repository variable is set to `true`.
+**English** · [Español](delivery.es.md)
+
+The workflow in [Foundation CI](../../.github/workflows/ci.yml) verifies pull requests and pushes to `main`. Publication is controlled by repository variables; their current values must be checked by an authorized operator. The deployed technical shell is at https://lion-operations.pages.dev/. It is not an interactive business demo.
 
 ## Configure the destinations
 
@@ -19,6 +21,12 @@ The workflow in [Foundation CI](../../.github/workflows/ci.yml) verifies pull re
 
 The Pages credential can publish to the shared destination; separate jobs are not an isolation boundary. Only trusted collaborators should be able to push branches to this repository. Previews can be public even though the repository is private. Do not include credentials, real data, or restricted assets in the build.
 
+## Recorded evidence
+
+- PRs #2, #3 and #4 provide integration and preview evidence; the publication-gate dry run is run `47578649267`.
+- The first main deployment followed PR #5 at SHA `c20201c`: run `47587637683`. It applied technical migration `20261128000000` and published the frontend.
+- These records do not establish that guard tests run in CI. Consult each run for its actual checks and outcome.
+
 ## Validate in order
 
 1. With publishing disabled, verify both CI jobs on the integration PR. Keep `MAIN_DEPLOY_ENABLED` disabled until the real destination has been reviewed.
@@ -30,4 +38,8 @@ Before hosted migration and again before production publication, the workflow ch
 
 ## Recovery
 
-Disable the appropriate publishing variable to stop future runs; cancel a run that is already active if needed. For frontend recovery, identify the last known-good production deployment in Pages and roll back to it, then verify the URL and build SHA. For a database migration failure, inspect the log and migration history before retrying; take a backup or export as appropriate before making any manual changes. A frontend rollback does not undo database migrations.
+Disable the appropriate publishing variable to stop future runs; cancel a run that is already active if needed. For frontend recovery, identify the last known-good production deployment in Pages and roll back to it, then verify the URL and build SHA. A frontend rollback does not undo database migrations.
+
+If migration succeeded but publication did not, do not assume the database was rolled back or blindly rerun the entire release. Inspect the run, hosted migration history, current `main` head and Pages deployment; confirm which revision and schema are actually active. Keep the served frontend compatible with the applied schema, resolve the cause, and only retry publication through an authorized, current verified run. If compatibility is broken, coordinate database recovery separately using an appropriate backup or a reviewed forward migration; do not manually alter migration history without investigation. For a migration failure, inspect logs and history before retrying, and take a backup or export as appropriate before manual changes.
+
+Design subsequent schema changes for compatibility with both the currently served frontend and the incoming revision during the migration-to-publication window. The head checks are not atomic, so an operator must monitor concurrent changes.
