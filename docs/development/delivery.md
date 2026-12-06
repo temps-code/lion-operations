@@ -26,6 +26,8 @@ The Pages credential can publish to the shared destination; separate jobs are no
 3. Demonstrate failure handling on an approved test PR: a failed check must not publish a new preview, and the comment must not present any previous build as current. Test the hosted publication gate without granting access to the demo database, not by sending deliberately broken migrations to it.
 4. When authorized, enable main publication and trigger a push to `main` through an approved merge. Verify both checks, the hosted demo migration, the Pages upload, and the public URL with the expected build SHA. Record the PR, Actions run, preview, and deployment links in the F0 evidence.
 
+Before hosted migration and again before production publication, the workflow checks that its tested revision is still the head of `main`. An unavailable API, invalid response, or stale revision stops that operation. These checks are not atomic with migration or publication: `main` can advance after a check, so serialization and operator monitoring remain important.
+
 ## Recovery
 
 Disable the appropriate publishing variable to stop future runs; cancel a run that is already active if needed. For frontend recovery, identify the last known-good production deployment in Pages and roll back to it, then verify the URL and build SHA. For a database migration failure, inspect the log and migration history before retrying; take a backup or export as appropriate before making any manual changes. A frontend rollback does not undo database migrations.
