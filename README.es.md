@@ -29,6 +29,8 @@ El alcance previsto abarca clientes, servicios, cotizaciones, trabajos y pagos. 
 
 ## Estado del proyecto
 
+Este repositorio es público para mostrar el trabajo desde su fundación. El código visible, la fundación técnica desplegada y la funcionalidad de negocio aún en definición son etapas distintas; su publicación no implica un producto terminado.
+
 | Estado                             | Qué significa                                                                                                                                                  |
 | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Verificado en local                | Base del frontend con navegación y temas, Supabase local con una migración técnica y pruebas automatizadas. No incluye tablas de negocio.                      |

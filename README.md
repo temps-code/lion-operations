@@ -29,6 +29,8 @@ The planned scope covers customers, services, quotes, jobs, and payments. Commer
 
 ## Project status
 
+This repository is public to show the work from its foundation onward. The visible code, deployed technical foundation, and business functionality still being defined are distinct stages; publication does not imply a finished product.
+
 | Status                         | What it means                                                                                                                                               |
 | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Verified locally               | Frontend shell with navigation and themes, local Supabase with a technical migration, and automated tests. No business tables are included.                 |

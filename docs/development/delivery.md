@@ -19,7 +19,9 @@ The workflow in [Foundation CI](../../.github/workflows/ci.yml) verifies pull re
 | `PAGES_PREVIEWS_ENABLED`   | Variable | Enable trusted PR previews and status comments       |
 | `MAIN_DEPLOY_ENABLED`      | Variable | Enable hosted migrations and publication from `main` |
 
-The Pages credential can publish to the shared destination; separate jobs are not an isolation boundary. Only trusted collaborators should be able to push branches to this repository. Previews can be public even though the repository is private. Do not include credentials, real data, or restricted assets in the build.
+The Pages credential can publish to the shared destination; separate jobs are not an isolation boundary. Only trusted collaborators should be able to push branches to this repository. Previews can be public. Do not include credentials, real data, or restricted assets in the build.
+
+By design, CI for a PR from a fork runs without deployment secrets and does not publish a preview. This fork path has not been validated end to end. GitHub may require approval before running workflows from a fork, depending on repository policy; check the actual policy rather than assuming a configuration. A merge to `main` triggers the CD workflow, subject to its publication controls.
 
 ## Recorded evidence
 
