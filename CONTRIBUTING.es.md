@@ -8,8 +8,9 @@ Usa inglés para los nombres de ramas, mensajes de commit, títulos y descripcio
 
 - `main` es la rama de publicación. `develop` es la rama de integración.
 - Comienza el trabajo desde `develop` en una rama llamada `type/short-description`, como `feat/project-foundation` o `fix/theme-persistence`.
-- Abre los PR de trabajo hacia `develop` e intégralos mediante squash merge. Promueve `develop` a `main` mediante un PR separado con un merge commit. Conserva `develop` después de la promoción.
-- Antes de integrar, revisa el diff y confirma que los jobs de CI del frontend y Supabase local hayan pasado. No se requiere un aprobador adicional, issue vinculado ni etiqueta para integrar.
+- `main` y `develop` están protegidas para todos, incluidos los administradores: los cambios requieren un PR y las comprobaciones aprobadas de frontend y `supabase-local`. No se requieren aprobaciones. Se prohíben los force pushes y el borrado de ramas; no se exige historial lineal.
+- Están disponibles merge commit, squash merge y rebase merge. Habitualmente integra los PR de trabajo en `develop` mediante squash; promueve `develop` a `main` mediante un PR separado con un merge commit. Conserva `develop` después de la promoción.
+- Antes de integrar, revisa el diff y confirma que las comprobaciones obligatorias hayan pasado. No se requiere issue vinculado ni etiqueta para integrar.
 
 ## Commits, issues y etiquetas
 
