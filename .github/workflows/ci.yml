@@ -42,6 +42,7 @@ jobs:
       - run: pnpm build
       - run: pnpm test
       - run: bash tests/ci/classify-main-delivery.test.sh
+      - run: bash tests/ci/classify-preview-delivery.test.sh
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:e2e
       - name: Record tested revision
@@ -83,13 +84,38 @@ jobs:
         if: always()
         run: pnpm exec supabase stop --no-backup
 
-  preview:
+  classify-preview:
     if: >-
       vars.PAGES_PREVIEWS_ENABLED == 'true' &&
       github.event_name == 'pull_request' &&
       github.event.pull_request.head.repo.full_name == github.repository &&
       github.event.pull_request.user.login != 'dependabot[bot]'
-    needs: [frontend, supabase-local]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      decision: ${{ steps.classify.outputs.decision }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Classify preview changes
+        id: classify
+        env:
+          EVENT_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          decision=$(bash scripts/classify-preview-delivery.sh "$EVENT_BASE" "$GITHUB_SHA")
+          echo "decision=$decision" >> "$GITHUB_OUTPUT"
+
+  preview:
+    if: >-
+      !cancelled() && vars.PAGES_PREVIEWS_ENABLED == 'true' &&
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]' &&
+      needs.frontend.result == 'success' && needs.supabase-local.result == 'success' &&
+      !(needs.classify-preview.result == 'success' && needs.classify-preview.outputs.decision == 'skip')
+    needs: [frontend, supabase-local, classify-preview]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
@@ -134,7 +160,7 @@ jobs:
       github.event_name == 'pull_request' &&
       github.event.pull_request.head.repo.full_name == github.repository &&
       github.event.pull_request.user.login != 'dependabot[bot]'
-    needs: [preview]
+    needs: [preview, classify-preview, frontend, supabase-local]
     permissions:
       pull-requests: write
     runs-on: ubuntu-latest
@@ -146,6 +172,7 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
           PR_HEAD: ${{ github.event.pull_request.head.sha }}
           PREVIEW_URL: ${{ needs.preview.outputs.url }}
+          PREVIEW_DECISION: ${{ needs.classify-preview.result == 'success' && needs.frontend.result == 'success' && needs.supabase-local.result == 'success' && needs.classify-preview.outputs.decision || '' }}
         run: |
           endpoint="repos/$GITHUB_REPOSITORY"
           current=$(gh api "$endpoint/pulls/$PR_NUMBER" --jq .head.sha)
@@ -156,7 +183,10 @@ jobs:
             .[] | select(.user.login == "github-actions[bot]")
             | select(.body | startswith("<!-- lion-pages-preview -->")) | .id
           ' | sed -n '1p')
-          if [[ -n "$PREVIEW_URL" ]]; then
+          if [[ "$PREVIEW_DECISION" == skip ]]; then
+            message="Preview intentionally skipped for docs-only changes at PR head $PR_HEAD (tested merge: $GITHUB_SHA)."
+            message+=$'\n\n''Any earlier preview may be stale.'
+          elif [[ -n "$PREVIEW_URL" ]]; then
             message="Preview: $PREVIEW_URL"
             message+=$'\n\n'"PR head: $PR_HEAD (tested merge: $GITHUB_SHA)."
           else
