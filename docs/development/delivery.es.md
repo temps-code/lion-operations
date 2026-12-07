@@ -19,7 +19,9 @@ El workflow de [Foundation CI](../../.github/workflows/ci.yml) verifica los pull
 | `PAGES_PREVIEWS_ENABLED`   | Variable | Habilitar previews de PR de confianza y comentarios de estado |
 | `MAIN_DEPLOY_ENABLED`      | Variable | Habilitar migraciones alojadas y publicación desde `main`     |
 
-La credencial de Pages puede publicar en el destino compartido; los jobs separados no constituyen una frontera de aislamiento. Solo los colaboradores de confianza deben poder subir ramas a este repositorio. Las previews pueden ser públicas aunque el repositorio sea privado. No incluyas credenciales, datos reales ni recursos restringidos en la compilación.
+La credencial de Pages puede publicar en el destino compartido; los jobs separados no constituyen una frontera de aislamiento. Solo los colaboradores de confianza deben poder subir ramas a este repositorio. Las previews pueden ser públicas. No incluyas credenciales, datos reales ni recursos restringidos en la compilación.
+
+Por diseño, el CI de un PR desde un fork se ejecuta sin secretos de despliegue y no publica una preview. Este recorrido desde un fork no se ha validado de extremo a extremo. GitHub puede requerir aprobación antes de ejecutar workflows desde un fork, según la política del repositorio; comprueba la política real sin dar por supuesta una configuración. Una integración en `main` dispara el workflow de CD, sujeto a sus controles de publicación.
 
 ## Evidencia registrada
 

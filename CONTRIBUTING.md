@@ -8,8 +8,9 @@ Use English for branch names, commit messages, PR titles and descriptions, issue
 
 - `main` is the publication branch. `develop` is the integration branch.
 - Start work from `develop` on a branch named `type/short-description`, such as `feat/project-foundation` or `fix/theme-persistence`.
-- Open work PRs against `develop` and squash merge them. Promote `develop` to `main` through a separate PR using a merge commit. Keep `develop` after promotion.
-- Before merging, review the diff and confirm that the frontend and Supabase local CI jobs passed. No separate approver, linked issue, or label is required to merge.
+- `main` and `develop` are protected for everyone, including administrators: changes require a PR and passing frontend and `supabase-local` checks. No approvals are required. Force pushes and branch deletion are prohibited; linear history is not required.
+- Merge commit, squash merge, and rebase merge are available. Normally squash work PRs into `develop`; promote `develop` to `main` through a separate PR using a merge commit. Keep `develop` after promotion.
+- Before merging, review the diff and confirm the required checks passed. No linked issue or label is required to merge.
 
 ## Commits, issues, and labels
 
