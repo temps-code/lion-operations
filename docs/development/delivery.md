@@ -38,7 +38,7 @@ By design, CI for a PR from a fork runs without deployment secrets and does not 
 
 Before hosted migration and again before production publication, the workflow checks that its tested revision is still the head of `main`. An unavailable API, invalid response, or stale revision stops that operation. These checks are not atomic with migration or publication: `main` can advance after a check, so serialization and operator monitoring remain important.
 
-On enabled main pushes, the workflow compares the exact run SHA with the SHA served by `https://lion-operations.pages.dev/build-sha.txt`. A net diff limited to `docs/`, root README or CONTRIBUTING Markdown files, and PR or issue templates skips hosted migration and publication; CI still runs. Unknown or unverifiable bases and other changes retain the full pipeline. The job summary records the decision. PR checks and previews are unchanged.
+On enabled main pushes, the workflow compares the exact run SHA with the SHA served by `https://lion-operations.pages.dev/build-sha.txt`. A net diff limited to `docs/`, root README or CONTRIBUTING Markdown files, and PR or issue templates skips hosted migration and publication; CI still runs. Unknown or unverifiable bases and other changes retain the full pipeline. The job summary records the decision. PR checks remain unchanged. Trusted PR previews skip publication when the tested merge commit's first parent matches the event base and the net changes are documentation-only under the same classifier rules. The comment reports this intentional skip and warns that an earlier preview may be stale. Missing or unverifiable evidence retains preview publication.
 
 ## Recovery
 
