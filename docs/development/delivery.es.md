@@ -38,6 +38,8 @@ Por diseño, el CI de un PR desde un fork se ejecuta sin secretos de despliegue 
 
 Antes de la migración alojada y nuevamente antes de la publicación en producción, el workflow comprueba que la revisión probada siga siendo el head de `main`. Una API no disponible, una respuesta no válida o una revisión desactualizada detienen esa operación. Estas comprobaciones no son atómicas con la migración ni la publicación: `main` puede avanzar después de una comprobación, por lo que la serialización y la supervisión del operador siguen siendo importantes.
 
+En pushes a main con publicación habilitada, el workflow compara el SHA exacto de la ejecución con el SHA servido por `https://lion-operations.pages.dev/build-sha.txt`. Si el diff neto solo contiene `docs/`, archivos Markdown README o CONTRIBUTING de la raíz, y plantillas de PR o issues, se omiten la migración alojada y la publicación; CI sigue ejecutándose. Una base desconocida o no verificable y otros cambios mantienen el pipeline completo. El resumen del job registra la decisión. Las comprobaciones y previews de PR no cambian.
+
 ## Recuperación
 
 Deshabilita la variable de publicación correspondiente para detener futuras ejecuciones; cancela una ejecución que ya esté activa si es necesario. Para recuperar el frontend, identifica en Pages el último despliegue de producción que se sabe que funcionaba y vuelve a él; después verifica la URL y el SHA de compilación. Revertir el frontend no deshace las migraciones de la base de datos.
