@@ -40,6 +40,11 @@ Before hosted migration and again before production publication, the workflow ch
 
 On enabled main pushes, the workflow compares the exact run SHA with the SHA served by `https://lion-operations.pages.dev/build-sha.txt`. A net diff limited to `docs/`, root README or CONTRIBUTING Markdown files, and PR or issue templates skips hosted migration and publication; CI still runs. Unknown or unverifiable bases and other changes retain the full pipeline. The job summary records the decision. PR checks remain unchanged. Trusted PR previews skip publication when the tested merge commit's first parent matches the event base and the net changes are documentation-only under the same classifier rules. The comment reports this intentional skip and warns that an earlier preview may be stale. Missing or unverifiable evidence retains preview publication.
 
+## Verify a documentation-only skip
+
+- On a trusted same-repository PR containing only the documentation change, confirm all required checks pass and the PR comment reports the intentional preview skip and warns that an earlier preview may be stale.
+- Before merging, record the SHA served by `https://lion-operations.pages.dev/build-sha.txt`. After the same change reaches `main` with publication enabled, inspect the run summary and confirm hosted migration and deployment were skipped, then confirm the served SHA is unchanged. Record links and observed results as evidence.
+
 ## Recovery
 
 Disable the appropriate publishing variable to stop future runs; cancel a run that is already active if needed. For frontend recovery, identify the last known-good production deployment in Pages and roll back to it, then verify the URL and build SHA. A frontend rollback does not undo database migrations.

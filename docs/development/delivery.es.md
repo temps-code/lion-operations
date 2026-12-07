@@ -40,6 +40,11 @@ Antes de la migración alojada y nuevamente antes de la publicación en producci
 
 En pushes a main con publicación habilitada, el workflow compara el SHA exacto de la ejecución con el SHA servido por `https://lion-operations.pages.dev/build-sha.txt`. Si el diff neto solo contiene `docs/`, archivos Markdown README o CONTRIBUTING de la raíz, y plantillas de PR o issues, se omiten la migración alojada y la publicación; CI sigue ejecutándose. Una base desconocida o no verificable y otros cambios mantienen el pipeline completo. El resumen del job registra la decisión. Las comprobaciones de PR no cambian. Las previews de PR de confianza omiten la publicación cuando el primer padre del merge probado coincide con la base del evento y el diff neto contiene solo documentación según las mismas reglas. El comentario informa de la omisión intencionada y advierte que una preview anterior puede estar desactualizada. Si falta evidencia verificable, se mantiene la publicación.
 
+## Verificar la omisión de un cambio solo de documentación
+
+- En un PR de confianza del mismo repositorio que contenga solo el cambio de documentación, confirma que todas las comprobaciones requeridas pasen y que el comentario del PR informe de la omisión intencionada de la preview y advierta que una preview anterior puede estar desactualizada.
+- Antes de integrar, registra el SHA servido por `https://lion-operations.pages.dev/build-sha.txt`. Después de que el mismo cambio llegue a `main` con la publicación habilitada, inspecciona el resumen de la ejecución y confirma que se omitieron la migración alojada y el despliegue; después confirma que el SHA servido no cambió. Registra los enlaces y resultados observados como evidencia.
+
 ## Recuperación
 
 Deshabilita la variable de publicación correspondiente para detener futuras ejecuciones; cancela una ejecución que ya esté activa si es necesario. Para recuperar el frontend, identifica en Pages el último despliegue de producción que se sabe que funcionaba y vuelve a él; después verifica la URL y el SHA de compilación. Revertir el frontend no deshace las migraciones de la base de datos.
