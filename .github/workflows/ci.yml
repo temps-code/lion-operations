@@ -41,6 +41,7 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm build
       - run: pnpm test
+      - run: bash tests/ci/classify-main-delivery.test.sh
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:e2e
       - name: Record tested revision
@@ -170,11 +171,38 @@ jobs:
             gh api --method POST "$comments" -f body="$body" > /dev/null
           fi
 
-  migrate-demo:
+  classify-main:
     if: >-
       vars.MAIN_DEPLOY_ENABLED == 'true' &&
       github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [frontend, supabase-local]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      decision: ${{ steps.classify.outputs.decision }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Classify changes since production
+        id: classify
+        run: |
+          base=$(curl -fsS --max-time 15 'https://lion-operations.pages.dev/build-sha.txt' || true)
+          decision=$(bash scripts/classify-main-delivery.sh "$base" "$GITHUB_SHA")
+          echo "decision=$decision" >> "$GITHUB_OUTPUT"
+          if [[ "$decision" == skip ]]; then
+            echo 'Main delivery skipped: only non-product documentation changed.' >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo 'Main delivery required: changes or base require full delivery.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  migrate-demo:
+    if: >-
+      !cancelled() && vars.MAIN_DEPLOY_ENABLED == 'true' &&
+      github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      needs.frontend.result == 'success' && needs.supabase-local.result == 'success' &&
+      !(needs.classify-main.result == 'success' && needs.classify-main.outputs.decision == 'skip')
+    needs: [frontend, supabase-local, classify-main]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
